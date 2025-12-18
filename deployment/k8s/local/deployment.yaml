@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simple-server
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: simple_server
+  template:
+    metadata:
+      labels:
+        app: simple_server
+    spec:
+      containers:
+        - name: simple-server
+          imagePullPolicy: Never
+          image: test-k8s:latest
+          ports:
+            - containerPort: 5000
+          env:
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: api_key
+            - name: USER_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: user_name
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
